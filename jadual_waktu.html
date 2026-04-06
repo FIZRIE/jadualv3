@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadual Waktu Pemulihan - Nur Afizah</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .subject-bm { background-color: #e0f2fe; border-left: 4px solid #0ea5e9; color: #0369a1; }
+        .subject-mt { background-color: #dcfce7; border-left: 4px solid #22c55e; color: #15803d; }
+        .subject-wp { background-color: #fef3c7; border-left: 4px solid #f59e0b; color: #b45309; }
+        .subject-rehat { background-color: #f1f5f9; border-left: 4px solid #94a3b8; color: #475569; }
+        .subject-per { background-color: #fae8ff; border-left: 4px solid #d946ef; color: #a21caf; }
+
+        .time-slot:hover { transform: translateY(-2px); transition: all 0.2s; }
+        
+        .active-now {
+            outline: 3px solid #6366f1;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(99, 102, 241, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="pb-12">
+
+    <!-- Header Section -->
+    <header class="bg-white border-b sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fas fa-calendar-alt text-blue-600"></i>
+                    Jadual Waktu Pemulihan Siri 3
+                </h1>
+                <p class="text-sm text-slate-500">SK Kg Tellian, Mukah • Sesi 2026</p>
+            </div>
+            <div class="hidden md:block text-right text-sm">
+                <p class="font-semibold text-slate-700">Nur Afizah binti Mohidin</p>
+                <p id="current-date" class="text-blue-600"></p>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 mt-6">
+        
+        <!-- Navigation Buttons -->
+        <div class="flex flex-wrap gap-3 mb-8">
+            <button onclick="switchView('weekly')" id="btn-weekly" class="px-6 py-2 rounded-full bg-blue-600 text-white font-medium shadow-md transition-all">Mingguan</button>
+            <button onclick="switchView('daily')" id="btn-daily" class="px-6 py-2 rounded-full bg-white text-slate-600 border font-medium shadow-sm hover:bg-slate-50 transition-all">Harian</button>
+            
+            <div class="ml-auto flex gap-2">
+                <a href="https://classroom.google.com/c/ODQxMTcyMTg4MjIz?cjc=hx7vjvwi" target="_blank" class="px-4 py-2 bg-green-600 text-white rounded-lg text-sm flex items-center gap-2 hover:bg-green-700 transition-colors">
+                    <i class="fas fa-calculator"></i> GC Matematik
+                </a>
+                <a href="https://classroom.google.com/c/ODI0NzkyNzMxMjk0?cjc=fh4hhdio" target="_blank" class="px-4 py-2 bg-blue-500 text-white rounded-lg text-sm flex items-center gap-2 hover:bg-blue-600 transition-colors">
+                    <i class="fas fa-book"></i> GC B. Melayu
+                </a>
+            </div>
+        </div>
+
+        <!-- Current Session Card -->
+        <div id="now-playing" class="mb-8 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-2xl hidden">
+            <div class="flex items-center gap-4">
+                <div class="p-3 bg-white rounded-xl shadow-sm">
+                    <i class="fas fa-clock text-blue-600 text-xl animate-spin-slow"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-blue-500">Sedang Berlangsung</p>
+                    <h2 id="current-task" class="text-lg font-bold text-slate-800">-</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weekly View -->
+        <div id="view-weekly" class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <table class="w-full text-left border-collapse min-w-[800px]">
+                <thead>
+                    <tr class="bg-slate-50">
+                        <th class="p-4 border-b font-bold text-slate-700 w-32">Hari / Masa</th>
+                        <th class="p-2 border-b text-center text-xs font-semibold text-slate-500">1<br>0720-0750</th>
+                        <th class="p-2 border-b text-center text-xs font-semibold text-slate-500">2<br>0750-0820</th>
+                        <th class="p-2 border-b text-center text-xs font-semibold text-slate-500">3<br>0820-0850</th>
+                        <th class="p-2 border-b text-center text-xs font-semibold text-slate-500">4<br>0850-0920</th>
+                        <th class="p-2 border-b text-center text-xs font-semibold text-slate-500">5<br>0920-0950</th>
+                        <th class="p-2 border-b text-center text-xs font-semibold text-slate-500 bg-slate-100">REHAT<br>0950-1010</th>
+                        <th class="p-2 border-b text-center text-xs font-semibold text-slate-500">6<br>1010-1040</th>
+                        <th class="p-2 border-b text-center text-xs font-semibold text-slate-500">7<br>1040-1110</th>
+                        <th class="p-2 border-b text-center text-xs font-semibold text-slate-500">8<br>1110-1140</th>
+                        <th class="p-2 border-b text-center text-xs font-semibold text-slate-500">9<br>1140-1210</th>
+                        <th class="p-2 border-b text-center text-xs font-semibold text-slate-500">10<br>1210-1240</th>
+                    </tr>
+                </thead>
+                <tbody id="weekly-body">
+                    <!-- Data will be populated by JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Daily View -->
+        <div id="view-daily" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Daily cards will be populated by JS -->
+        </div>
+
+    </main>
+
+    <script>
+        const scheduleData = {
+            "ISNIN": [
+                { time: "0720", end: "0750", sub: "PER", code: "per" },
+                { time: "0850", end: "0950", sub: "BM/4SE", code: "bm" },
+                { time: "1010", end: "1110", sub: "BM/2PI", code: "bm" },
+                { time: "1110", end: "1210", sub: "BM/5BE", code: "bm" }
+            ],
+            "SELASA": [
+                { time: "0720", end: "0750", sub: "WP", code: "wp" },
+                { time: "0750", end: "0850", sub: "MT/4SE", code: "mt" },
+                { time: "1010", end: "1110", sub: "BM/3BA", code: "bm" },
+                { time: "1110", end: "1210", sub: "BM/4SA", code: "bm" }
+            ],
+            "RABU": [
+                { time: "0720", end: "0820", sub: "MT/5PU", code: "mt" },
+                { time: "0850", end: "0950", sub: "MT/5BE", code: "mt" },
+                { time: "1010", end: "1040", sub: "WP", code: "wp" },
+                { time: "1110", end: "1210", sub: "BM/3BA", code: "bm" }
+            ],
+            "KHAMIS": [
+                { time: "0720", end: "0750", sub: "WP", code: "wp" },
+                { time: "0820", end: "0920", sub: "MT/2PI", code: "mt" },
+                { time: "1010", end: "1110", sub: "MT/3BA", code: "mt" },
+                { time: "1140", end: "1240", sub: "MT/4SA", code: "mt" }
+            ],
+            "JUMAAT": [
+                { time: "0720", end: "0750", sub: "WP", code: "wp" },
+                { time: "0750", end: "0850", sub: "BM/5BE", code: "bm" },
+                { time: "0850", end: "0950", sub: "BM/2PI", code: "bm" },
+                { time: "1010", end: "1110", sub: "BM/4SE", code: "bm" }
+            ]
+        };
+
+        const timeSlots = [
+            "0720", "0750", "0820", "0850", "0920", "0950", "1010", "1040", "1110", "1140", "1210"
+        ];
+
+        function switchView(view) {
+            const weekly = document.getElementById('view-weekly');
+            const daily = document.getElementById('view-daily');
+            const btnWeekly = document.getElementById('btn-weekly');
+            const btnDaily = document.getElementById('btn-daily');
+
+            if (view === 'weekly') {
+                weekly.classList.remove('hidden');
+                daily.classList.add('hidden');
+                btnWeekly.className = "px-6 py-2 rounded-full bg-blue-600 text-white font-medium shadow-md transition-all";
+                btnDaily.className = "px-6 py-2 rounded-full bg-white text-slate-600 border font-medium shadow-sm hover:bg-slate-50 transition-all";
+            } else {
+                weekly.classList.add('hidden');
+                daily.classList.remove('hidden');
+                btnWeekly.className = "px-6 py-2 rounded-full bg-white text-slate-600 border font-medium shadow-sm hover:bg-slate-50 transition-all";
+                btnDaily.className = "px-6 py-2 rounded-full bg-blue-600 text-white font-medium shadow-md transition-all";
+                renderDaily();
+            }
+        }
+
+        function renderWeekly() {
+            const tbody = document.getElementById('weekly-body');
+            tbody.innerHTML = '';
+
+            const days = ["ISNIN", "SELASA", "RABU", "KHAMIS", "JUMAAT"];
+            
+            days.forEach(day => {
+                let row = `<tr class="hover:bg-slate-50 transition-colors">
+                    <td class="p-4 border-b font-bold text-slate-600 bg-slate-50/50">${day}</td>`;
+                
+                for (let i = 0; i < timeSlots.length - 1; i++) {
+                    const currentSlot = timeSlots[i];
+                    const nextSlot = timeSlots[i+1];
+                    
+                    if (currentSlot === "0950") {
+                        row += `<td class="p-2 border-b text-center subject-rehat text-xs font-bold">REHAT</td>`;
+                        continue;
+                    }
+
+                    const subject = scheduleData[day].find(s => s.time <= currentSlot && s.end > currentSlot);
+                    
+                    if (subject) {
+                        row += `<td class="p-2 border-b text-center subject-${subject.code} text-[10px] font-bold leading-tight">
+                            ${subject.sub}
+                        </td>`;
+                    } else {
+                        row += `<td class="p-2 border-b bg-white"></td>`;
+                    }
+                }
+                
+                row += `</tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function renderDaily() {
+            const container = document.getElementById('view-daily');
+            container.innerHTML = '';
+            
+            const days = ["ISNIN", "SELASA", "RABU", "KHAMIS", "JUMAAT"];
+            
+            days.forEach(day => {
+                let card = `
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-800 p-4">
+                        <h3 class="text-white font-bold">${day}</h3>
+                    </div>
+                    <div class="p-4 space-y-3">`;
+                
+                scheduleData[day].forEach(item => {
+                    card += `
+                    <div class="flex items-center gap-4 p-3 rounded-xl border border-slate-100 subject-${item.code}">
+                        <div class="text-xs font-bold whitespace-nowrap">${item.time} - ${item.end}</div>
+                        <div class="h-4 w-[1px] bg-slate-300"></div>
+                        <div class="font-bold text-sm">${item.sub}</div>
+                    </div>`;
+                });
+
+                card += `</div></div>`;
+                container.innerHTML += card;
+            });
+        }
+
+        function updateRealTime() {
+            const now = new Date();
+            const days = ["AHAD", "ISNIN", "SELASA", "RABU", "KHAMIS", "JUMAAT", "SABTU"];
+            const currentDay = days[now.getDay()];
+            const currentTime = now.getHours().toString().padStart(2, '0') + now.getMinutes().toString().padStart(2, '0');
+            
+            document.getElementById('current-date').innerText = `${currentDay}, ${now.toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+
+            const infoBox = document.getElementById('now-playing');
+            const taskLabel = document.getElementById('current-task');
+
+            if (scheduleData[currentDay]) {
+                const active = scheduleData[currentDay].find(s => currentTime >= s.time && currentTime < s.end);
+                
+                if (active) {
+                    infoBox.classList.remove('hidden');
+                    taskLabel.innerText = `${active.sub} (${active.time} - ${active.end})`;
+                } else if (currentTime >= "0950" && currentTime < "1010") {
+                    infoBox.classList.remove('hidden');
+                    taskLabel.innerText = "WAKTU REHAT";
+                } else {
+                    infoBox.classList.add('hidden');
+                }
+            }
+        }
+
+        window.onload = () => {
+            renderWeekly();
+            updateRealTime();
+            setInterval(updateRealTime, 60000);
+        };
+    </script>
+</body>
+</html>
